@@ -94,14 +94,20 @@ def uploaded():
                 if os.path.commonpath([base_dir, path_full_write]) != base_dir:
                     err = "Invalid file path"
                     return render_template('error.html', err=err)
-                content = readfile(file_name)
+                content = readfile(base_dir, file_name)
                 writefile(path_full_write, content)
 
 
     return render_template('upload.html', file_content=file_content)
 
-def  readfile(file_name):
-    with open (file_name, "r") as fichier:
+def  readfile(base_dir, file_name):
+    safe_name = secure_filename(file_name)
+    if not safe_name:
+        raise ValueError("Invalid filename")
+    safe_path = os.path.realpath(os.path.join(base_dir, safe_name))
+    if os.path.commonpath([base_dir, safe_path]) != base_dir:
+        raise ValueError("Invalid file path")
+    with open(safe_path, "r") as fichier:
         content = fichier.read()
     return content
 
