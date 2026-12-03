@@ -85,8 +85,15 @@ def uploaded():
                 return render_template('error.html', err=err)
             else:
                 print(f"{Fore.GREEN}[+] file uploded ! {file_name}{Fore.RESET}")
-                path = f'{Path(__file__).parent}'
-                path_full_write = f"{path}\\files\{file_name}"
+                base_dir = os.path.realpath(os.path.join(Path(__file__).parent, "files"))
+                safe_name = secure_filename(file_name)
+                if not safe_name or safe_name != file_name:
+                    err = "Invalid filename"
+                    return render_template('error.html', err=err)
+                path_full_write = os.path.realpath(os.path.join(base_dir, safe_name))
+                if os.path.commonpath([base_dir, path_full_write]) != base_dir:
+                    err = "Invalid file path"
+                    return render_template('error.html', err=err)
                 content = readfile(file_name)
                 writefile(path_full_write, content)
 
