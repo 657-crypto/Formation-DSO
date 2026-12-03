@@ -9,6 +9,7 @@ from colorama import Style, Fore, init
 from flask import Flask, render_template, send_file, request, redirect, url_for, abort, render_template_string, send_from_directory
 from pathlib import Path
 import sys
+from werkzeug.utils import secure_filename
 
 #Init est utilisé pour l'ajout de coleur dans le code
 init()
@@ -108,10 +109,15 @@ def process_file(file_name):
     #Chargement du fichier YAML
     if ".yaml" in file_name or ".yml" in file_name:
         try:
-            base_dir = os.path.abspath('.')
-            requested_path = os.path.abspath(os.path.join(base_dir, file_name))
+            safe_name = secure_filename(file_name)
+            if not safe_name or safe_name != file_name:
+                raise ValueError("Invalid file path")
+
+            base_dir = os.path.realpath(os.path.abspath('.'))
+            requested_path = os.path.realpath(os.path.join(base_dir, safe_name))
             if os.path.commonpath([base_dir, requested_path]) != base_dir:
                 raise ValueError("Invalid file path")
+
             with open(requested_path, 'rb') as f:
                 content = f.read()
                 data = yaml.load(content, Loader=yaml.FullLoader) # Using vulnerable FullLoader
